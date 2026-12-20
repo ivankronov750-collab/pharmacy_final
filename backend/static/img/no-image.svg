@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200">
+  <rect width="300" height="200" fill="#e9f5ec"/>
+  <rect x="115" y="45" width="70" height="70" rx="10" fill="#b2d8bc"/>
+  <rect x="145" y="55" width="10" height="50" fill="#fff"/>
+  <rect x="125" y="75" width="50" height="10" fill="#fff"/>
+  <text x="150" y="150" font-family="sans-serif" font-size="16" fill="#6c757d" text-anchor="middle">Нет фото</text>
+</svg>

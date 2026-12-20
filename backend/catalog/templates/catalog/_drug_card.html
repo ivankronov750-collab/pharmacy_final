@@ -1,0 +1,39 @@
+{% load static %}
+<div class="card h-100 drug-card position-relative">
+  {% if user.is_authenticated %}
+    <form class="position-absolute top-0 end-0 m-2" method="post"
+          action="{% if drug.pk in favorite_ids %}{% url 'favorites:remove' drug.pk %}{% else %}{% url 'favorites:add' drug.pk %}{% endif %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="btn btn-sm btn-light border" type="submit"
+              title="{% if drug.pk in favorite_ids %}Убрать из избранного{% else %}В избранное{% endif %}">
+        {% if drug.pk in favorite_ids %}★{% else %}☆{% endif %}
+      </button>
+    </form>
+  {% endif %}
+  <a href="{{ drug.get_absolute_url }}">
+    {% if drug.image %}
+      <img class="card-img-top" src="{{ drug.image.url }}" alt="{{ drug.name }}">
+    {% else %}
+      <img class="card-img-top" src="{% static 'img/no-image.svg' %}" alt="Нет фото">
+    {% endif %}
+  </a>
+  <div class="card-body d-flex flex-column">
+    <a class="card-title text-decoration-none text-body fw-semibold mb-1" href="{{ drug.get_absolute_url }}">{{ drug.name }}</a>
+    <small class="text-muted mb-2">
+      {{ drug.get_release_form_display }}{% if drug.dosage %}, {{ drug.dosage }}{% endif %}<br>
+      {{ drug.substance.name }}
+    </small>
+    {% if drug.requires_prescription %}
+      <span class="badge text-bg-warning align-self-start mb-2">По рецепту</span>
+    {% endif %}
+    <div class="mt-auto">
+      <div class="price">{{ drug.price|floatformat:"-2g" }} ₽</div>
+      {% if drug.in_stock %}
+        <small class="text-success">В наличии: {{ drug.stock }} шт.</small>
+      {% else %}
+        <small class="text-danger">Нет в наличии</small>
+      {% endif %}
+    </div>
+  </div>
+</div>

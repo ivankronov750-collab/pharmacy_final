@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ drug.name }} — {{ block.super }}{% endblock %}
+{% block content %}
+  <nav class="mb-3">
+    <a href="{% url 'catalog:drug_list' %}">Каталог</a> /
+    <a href="{{ drug.category.get_absolute_url }}">{{ drug.category.name }}</a>
+  </nav>
+  <div class="row g-4">
+    <div class="col-md-6">
+      {% if drug.image %}
+        <img class="img-fluid w-100 drug-photo" src="{{ drug.image.url }}" alt="{{ drug.name }}">
+      {% else %}
+        <img class="img-fluid w-100 drug-photo" src="{% static 'img/no-image.svg' %}" alt="Нет фото">
+      {% endif %}
+    </div>
+    <div class="col-md-6">
+      <h1 class="h3">{{ drug.name }}{% if drug.dosage %}, {{ drug.dosage }}{% endif %}</h1>
+      {% if drug.requires_prescription %}
+        <span class="badge text-bg-warning mb-2">Отпускается по рецепту · только самовывоз</span>
+      {% endif %}
+      <dl class="row mb-2">
+        <dt class="col-sm-5">Форма выпуска</dt>
+        <dd class="col-sm-7">{{ drug.get_release_form_display }}</dd>
+        <dt class="col-sm-5">Действующее вещество</dt>
+        <dd class="col-sm-7">{{ drug.substance.name }}</dd>
+      </dl>
+      <p class="price my-3">{{ drug.price|floatformat:"-2g" }} ₽</p>
+      {% if drug.in_stock %}
+        <p class="text-success">В наличии: {{ drug.stock }} шт.</p>
+        <form class="d-flex gap-2 mb-3" style="max-width: 260px" method="post"
+              action="{% url 'cart:add' drug.pk %}">
+          {% csrf_token %}
+          <input class="form-control" type="number" name="quantity" value="1" min="1" max="{{ drug.stock }}">
+          <button class="btn btn-success text-nowrap" type="submit">В корзину</button>
+        </form>
+      {% else %}
+        <p class="text-danger">Нет в наличии</p>
+      {% endif %}
+      <div class="mb-3">
+        {% if user.is_authenticated %}
+          <form method="post"
+                action="{% if drug.pk in favorite_ids %}{% url 'favorites:remove' drug.pk %}{% else %}{% url 'favorites:add' drug.pk %}{% endif %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            {% if drug.pk in favorite_ids %}
+              <button class="btn btn-outline-secondary btn-sm" type="submit">★ В избранном · убрать</button>
+            {% else %}
+              <button class="btn btn-outline-secondary btn-sm" type="submit">
+                ☆ {% if drug.in_stock %}В избранное{% else %}Сообщить о поступлении (добавить в избранное){% endif %}
+              </button>
+            {% endif %}
+          </form>
+        {% else %}
+          <a class="small" href="{% url 'login' %}?next={{ request.path }}">Войдите, чтобы добавить в избранное и получать уведомления о поступлении</a>
+        {% endif %}
+      </div>
+      <p>{{ drug.description|linebreaksbr }}</p>
+    </div>
+  </div>
+{% endblock %}

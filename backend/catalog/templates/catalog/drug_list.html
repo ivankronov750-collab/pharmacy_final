@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name|default:"Каталог" }} — {{ block.super }}{% endblock %}
+{% block content %}
+  <h1 class="h3 mb-3">
+    {{ category.name|default:"Все препараты" }}
+    {% if query %}<small class="text-muted">: поиск «{{ query }}»</small>{% endif %}
+  </h1>
+  {% if category.description %}
+    <p class="text-muted">{{ category.description }}</p>
+  {% endif %}
+
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">{{ filter_form.q }}</div>
+    <div class="col-md-3">{{ filter_form.release_form }}</div>
+    <div class="col-md-3">{{ filter_form.substance }}</div>
+    <div class="col-md-2">{{ filter_form.sort }}</div>
+    <div class="col-md-1 d-grid"><button class="btn btn-success" type="submit">OK</button></div>
+  </form>
+
+  <p class="text-muted small">
+    Найдено препаратов: {{ page.paginator.count }}
+    {% if request.GET %}· <a href="{{ request.path }}">сбросить фильтры</a>{% endif %}
+  </p>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+    {% for drug in page %}
+      <div class="col">
+        {% include "catalog/_drug_card.html" %}
+      </div>
+    {% empty %}
+      <p class="text-muted">Препаратов не найдено.</p>
+    {% endfor %}
+  </div>
+
+  {% if page.has_other_pages %}
+    <nav class="mt-4">
+      <ul class="pagination">
+        {% if page.has_previous %}
+          <li class="page-item"><a class="page-link" href="{% querystring page=page.previous_page_number %}">←</a></li>
+        {% endif %}
+        {% for number in page.paginator.page_range %}
+          <li class="page-item {% if number == page.number %}active{% endif %}">
+            <a class="page-link" href="{% querystring page=number %}">{{ number }}</a>
+          </li>
+        {% endfor %}
+        {% if page.has_next %}
+          <li class="page-item"><a class="page-link" href="{% querystring page=page.next_page_number %}">→</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Уведомления — {{ block.super }}{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Уведомления</h1>
+    {% if unread_count %}
+      <form method="post" action="{% url 'favorites:notifications_read_all' %}">
+        {% csrf_token %}
+        <button class="btn btn-outline-secondary btn-sm" type="submit">Отметить все прочитанными</button>
+      </form>
+    {% endif %}
+  </div>
+  <ul class="list-group">
+    {% for notification in page %}
+      <li class="list-group-item d-flex justify-content-between align-items-center {% if not notification.is_read %}list-group-item-success{% endif %}">
+        <div>
+          <div class="{% if not notification.is_read %}fw-semibold{% endif %}">{{ notification.text }}</div>
+          <small class="text-muted">{{ notification.created_at|date:"d.m.Y H:i" }}</small>
+          {% if notification.link %}· <a class="small" href="{{ notification.link }}">Открыть</a>{% endif %}
+        </div>
+        {% if not notification.is_read %}
+          <form method="post" action="{% url 'favorites:notification_read' notification.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-success" type="submit">Прочитано</button>
+          </form>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li class="list-group-item text-muted">Уведомлений пока нет.</li>
+    {% endfor %}
+  </ul>
+  {% if page.has_other_pages %}
+    <nav class="mt-4">
+      <ul class="pagination">
+        {% if page.has_previous %}
+          <li class="page-item"><a class="page-link" href="{% querystring page=page.previous_page_number %}">←</a></li>
+        {% endif %}
+        <li class="page-item active"><span class="page-link">{{ page.number }} из {{ page.paginator.num_pages }}</span></li>
+        {% if page.has_next %}
+          <li class="page-item"><a class="page-link" href="{% querystring page=page.next_page_number %}">→</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+{% endblock %}

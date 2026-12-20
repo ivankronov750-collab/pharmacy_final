@@ -1,0 +1,15 @@
+.drug-card img {
+  height: 180px;
+  object-fit: contain;
+  background: #f1f8f4;
+}
+.drug-photo {
+  max-height: 400px;
+  object-fit: contain;
+  background: #f1f8f4;
+}
+.price {
+  font-size: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
